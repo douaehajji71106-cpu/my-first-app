@@ -1,0 +1,218 @@
+<main class="swift-screen">
+  <aside class="gold-sidebar" aria-label="Navigation">
+    <img class="side-logo" src="al-barid-bank-logo.png" alt="Al Barid Bank" />
+
+    <nav class="side-icons">
+      <a href="#" aria-label="Accueil">&#9678;</a>
+      <a href="#" aria-label="Portefeuille">&#9635;</a>
+      <a href="#" aria-label="Utilisateur">&#9817;</a>
+      <a href="#" aria-label="Cible">&#9673;</a>
+      <a href="#" aria-label="Groupe">&#9817;</a>
+      <a href="#" aria-label="Parametres">&#9881;</a>
+      <a href="#" aria-label="Document">&#9633;</a>
+      <a href="#" aria-label="Echanges">&#8644;</a>
+      <a href="#" aria-label="Carte">&#9636;</a>
+      <a href="#" aria-label="Fichier">&#9633;</a>
+      <a href="#" aria-label="Profil">&#9817;</a>
+      <a href="#" aria-label="Configuration">&#9881;</a>
+    </nav>
+  </aside>
+
+  <section class="page-shell">
+    <header class="top-header">
+      <div class="user-block">
+        <img class="bank-logo" src="al-barid-bank-logo.png" alt="Al Barid Bank" />
+        <div>
+          <h2>Super User Recette,</h2>
+          <p>Administrateur - SIEGE ABB - SIEGE</p>
+        </div>
+      </div>
+
+      <div class="header-actions" aria-label="Actions utilisateur">
+        <button type="button" aria-label="Plein ecran">&#9974;</button>
+        <button type="button" aria-label="Modules">&#9671;</button>
+        <button type="button" class="notification" aria-label="Notifications">&#9827;<span>0</span></button>
+        <button type="button" aria-label="Profil">&#9817; &#8964;</button>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <section class="panel">
+        <div class="panel-controls" aria-label="Controles du panneau">
+          <button type="button" aria-label="Reduire">&minus;</button>
+          <button type="button" aria-label="Agrandir">&#9633;</button>
+          <button type="button" aria-label="Fermer">&times;</button>
+        </div>
+
+        <header class="panel-title">
+          <span aria-hidden="true">&#9745;</span>
+          <h1>VALIDATION ET TRAITEMENT DES &Eacute;MISSIONS SWIFT</h1>
+        </header>
+
+        <section class="filters-card" aria-label="Filtres de recherche">
+          <div class="filters-title">
+            <span aria-hidden="true">&#9906;</span>
+            <h2>FILTRES DE RECHERCHE</h2>
+          </div>
+
+          <form class="filters-grid" (ngSubmit)="applyFilters()">
+            <label for="start-date">
+              Date de saisie - D&eacute;but
+              <input
+                id="start-date"
+                name="startDate"
+                type="date"
+                [ngModel]="startDate()"
+                (ngModelChange)="updateStartDate($event)"
+              />
+            </label>
+
+            <label for="end-date">
+              Date de saisie - Fin
+              <input
+                id="end-date"
+                name="endDate"
+                type="date"
+                [ngModel]="endDate()"
+                (ngModelChange)="updateEndDate($event)"
+              />
+            </label>
+
+            <label for="emitter-account">
+              N&deg; de compte &eacute;metteur
+              <input
+                id="emitter-account"
+                name="emitterAccount"
+                type="search"
+                placeholder="Ex: 1234567890"
+                [ngModel]="emitterAccount()"
+                (ngModelChange)="updateEmitterAccount($event)"
+              />
+            </label>
+
+            <label for="currency-filter">
+              Devise d'&eacute;mission
+              <select
+                id="currency-filter"
+                name="currencyFilter"
+                [ngModel]="currencyFilter()"
+                (ngModelChange)="updateCurrencyFilter($event)"
+              >
+                <option value="all">-- Toutes les devises --</option>
+                <option value="EUR">EUR</option>
+                <option value="USD">USD</option>
+              </select>
+            </label>
+
+            <label class="agency-field" for="agency-filter">
+              Agence de saisie
+              <select
+                id="agency-filter"
+                name="agencyFilter"
+                [ngModel]="agencyFilter()"
+                (ngModelChange)="updateAgencyFilter($event)"
+              >
+                <option value="all">Ex: 1000</option>
+                @for (agency of agencies(); track agency) {
+                  <option [value]="agency">{{ agency }}</option>
+                }
+              </select>
+              <small>&#9432; Laisser vide pour toutes les agences</small>
+            </label>
+
+            <div class="filter-buttons">
+              <button type="submit" class="search-button">&#9906; Rechercher</button>
+              <button type="button" class="clear-button" (click)="resetFilters()">&#8635;</button>
+            </div>
+          </form>
+        </section>
+
+        <p class="found-text">
+          &#9432; <strong>{{ filteredPendingCount() }}</strong>
+          &eacute;mission(s) en attente de validation trouv&eacute;e(s)
+        </p>
+
+        @if (detailMessage()) {
+          <p class="info-message" aria-live="polite">{{ detailMessage() }}</p>
+        }
+
+        <section class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>R&eacute;f&eacute;rence</th>
+                  <th>Date valeur</th>
+                  <th>Client</th>
+                  <th>B&eacute;n&eacute;ficiaire</th>
+                  <th>Pays</th>
+                  <th>Devise</th>
+                  <th>Montant devise</th>
+                  <th>Montant MAD</th>
+                  <th>Agence saisie</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (transaction of filteredTransactions(); track trackByTransactionId($index, transaction)) {
+                  <tr>
+                    <td>
+                      <strong>{{ transaction.reference }}</strong>
+                      <span class="status-badge" [class.pending]="transaction.status === 'pending'" [class.approved]="transaction.status === 'approved'" [class.rejected]="transaction.status === 'rejected'">
+                        @if (transaction.status === 'pending') {
+                          SAISIE
+                        } @else if (transaction.status === 'approved') {
+                          VALID&Eacute;
+                        } @else {
+                          REJET&Eacute;
+                        }
+                      </span>
+                    </td>
+                    <td>{{ transaction.requestedDate }}</td>
+                    <td>
+                      <strong>{{ transaction.accountHolder }}</strong>
+                      <span>{{ transaction.emitterAccount }}</span>
+                    </td>
+                    <td>
+                      <strong>{{ transaction.type }} SWIFT</strong>
+                      <span>France</span>
+                    </td>
+                    <td>France</td>
+                    <td class="currency">{{ transaction.currency }}</td>
+                    <td class="amount">
+                      {{ transaction.amount | currency:transaction.currency:'symbol':'1.2-2':'fr-FR' }}
+                      <span>{{ transaction.currency }}</span>
+                    </td>
+                    <td class="amount">
+                      {{ transaction.amount * 10 | currency:'MAD':'symbol':'1.2-2':'fr-FR' }}
+                      <span>MAD</span>
+                    </td>
+                    <td>{{ transaction.agency }}</td>
+                    <td>
+                      <details class="actions-dropdown">
+                        <summary>&#9881; Actions</summary>
+                        <div class="actions-menu">
+                          <button type="button" class="detail" (click)="handleAction(transaction.id, 'detail')">&#9673; D&eacute;tail</button>
+                          <button type="button" class="validate" (click)="handleAction(transaction.id, 'approve')">&#10003; Valider</button>
+                          <hr />
+                          <button type="button" class="return" (click)="handleAction(transaction.id, 'return')">&#8617; Retourner</button>
+                          <button type="button" class="reject" (click)="handleAction(transaction.id, 'reject')">&#8855; Rejeter d&eacute;finitivement</button>
+                        </div>
+                      </details>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="10" class="empty-state">Aucune &eacute;mission trouv&eacute;e.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <footer>Copyright &copy; 2026 <span>AL BARID BANK.</span></footer>
+    </section>
+  </section>
+</main>

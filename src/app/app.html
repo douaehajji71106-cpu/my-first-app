@@ -1,86 +1,90 @@
-<main class="auth-page">
-  <section class="auth-card">
-    <div class="auth-header">
-      <h1>{{ activePage() === 'login' ? 'Connexion' : 'Inscription' }}</h1>
-      <div class="underline"></div>
-    </div>
+@if (isLoggedIn()) {
+  <app-transaction-dashboard [username]="login.username" (logoutRequested)="logout()" />
+} @else {
+  <main class="auth-page">
+    <section class="auth-card">
+      <div class="auth-header">
+        <h1>{{ activePage() === 'login' ? 'Connexion' : 'Inscription' }}</h1>
+        <div class="underline"></div>
+      </div>
 
-    @if (activePage() === 'login') {
-      <form class="auth-form" #loginForm="ngForm" (ngSubmit)="submitLogin()">
-        <label for="login-username">Nom d'utilisateur</label>
-        <input
-          id="login-username"
-          name="username"
-          type="text"
-          autocomplete="username"
-          [(ngModel)]="login.username"
-          required
-        />
+      @if (activePage() === 'login') {
+        <form class="auth-form" #loginForm="ngForm" (ngSubmit)="submitLogin()">
+          <label for="login-username">Nom d'utilisateur</label>
+          <input
+            id="login-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            [(ngModel)]="login.username"
+            required
+          />
 
-        <label for="login-password">Mot de passe</label>
-        <input
-          id="login-password"
-          name="password"
-          type="password"
-          autocomplete="current-password"
-          [(ngModel)]="login.password"
-          required
-        />
+          <label for="login-password">Mot de passe</label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            [(ngModel)]="login.password"
+            required
+          />
 
-        <button class="primary-btn" type="submit" [disabled]="loginForm.invalid">
-          Se connecter
-        </button>
-      </form>
+          <button class="primary-btn" type="submit" [disabled]="loginForm.invalid">
+            Se connecter
+          </button>
+        </form>
 
-      <p class="switch-text">
-        Vous n'avez pas de compte ?
-        <button type="button" class="link-btn" (click)="showRegister()">Inscrivez-vous ici</button>
-      </p>
-    } @else {
-      <form class="auth-form" #registerForm="ngForm" (ngSubmit)="submitRegister()">
-        <label for="register-username">Nom d'utilisateur</label>
-        <input
-          id="register-username"
-          name="username"
-          type="text"
-          autocomplete="username"
-          [(ngModel)]="register.username"
-          required
-        />
+        <p class="switch-text">
+          Vous n'avez pas de compte ?
+          <button type="button" class="link-btn" (click)="showRegister()">Inscrivez-vous ici</button>
+        </p>
+      } @else {
+        <form class="auth-form" #registerForm="ngForm" (ngSubmit)="submitRegister()">
+          <label for="register-username">Nom d'utilisateur</label>
+          <input
+            id="register-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            [(ngModel)]="register.username"
+            required
+          />
 
-        <label for="register-password">Mot de passe</label>
-        <input
-          id="register-password"
-          name="registerPassword"
-          type="password"
-          autocomplete="new-password"
-          [(ngModel)]="register.password"
-          required
-        />
+          <label for="register-password">Mot de passe</label>
+          <input
+            id="register-password"
+            name="registerPassword"
+            type="password"
+            autocomplete="new-password"
+            [(ngModel)]="register.password"
+            required
+          />
 
-        <label for="register-confirm">Confirmer le mot de passe</label>
-        <input
-          id="register-confirm"
-          name="confirmPassword"
-          type="password"
-          autocomplete="new-password"
-          [(ngModel)]="register.confirmPassword"
-          required
-        />
+          <label for="register-confirm">Confirmer le mot de passe</label>
+          <input
+            id="register-confirm"
+            name="confirmPassword"
+            type="password"
+            autocomplete="new-password"
+            [(ngModel)]="register.confirmPassword"
+            required
+          />
 
-        <button class="primary-btn" type="submit" [disabled]="registerForm.invalid">
-          S'inscrire
-        </button>
-      </form>
+          <button class="primary-btn" type="submit" [disabled]="registerForm.invalid">
+            S'inscrire
+          </button>
+        </form>
 
-      <p class="switch-text">
-        Vous avez deja un compte ?
-        <button type="button" class="link-btn" (click)="showLogin()">Connectez-vous ici</button>
-      </p>
-    }
+        <p class="switch-text">
+          Vous avez deja un compte ?
+          <button type="button" class="link-btn" (click)="showLogin()">Connectez-vous ici</button>
+        </p>
+      }
 
-    @if (message()) {
-      <p class="message" aria-live="polite">{{ message() }}</p>
-    }
-  </section>
-</main>
+      @if (message()) {
+        <p class="message" aria-live="polite">{{ message() }}</p>
+      }
+    </section>
+  </main>
+}
